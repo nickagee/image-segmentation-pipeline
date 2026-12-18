@@ -1,0 +1,17 @@
+# Keep the build context small: the Dockerfile only needs the service modules
+# and docker/. Everything heavy or irrelevant is excluded.
+.venv/
+weights/
+train/
+step/
+out/
+__pycache__/
+*.pyc
+*.log
+install*.log
+.git/
+.gitignore
+.DS_Store
+README.md
+requirements.txt
+cli.py

@@ -1,0 +1,16 @@
+# Service/runtime deps for the container image. torch is installed separately
+# in the Dockerfile from the channel-specific index (CPU or CUDA), so it is NOT
+# listed here. Pins match the validated dev environment (2026-12-18).
+# torchvision is intentionally omitted -- the inference path does not use it.
+transformers==5.27.1
+safetensors==0.8.0
+huggingface_hub==2.8.0
+numpy==2.5.5
+pillow==13.0.0
+rasterio==1.5.2
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+python-multipart==0.0.36
+requests==2.34.2
+boto3>=1.34
