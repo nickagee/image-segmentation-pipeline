@@ -14,7 +14,7 @@ Model and device come from env: LCS_BACKEND, LCS_WEIGHTS, LCS_DEVICE.
 """
 
 __version__ = "1"
-__build__ = "1"
+__build__ = "2"
 
 import os
 import tempfile
@@ -27,7 +27,12 @@ from landcover_seg import segment_image
 app = FastAPI(title="landcover_seg", version=f"{__version__}.{__build__}")
 
 _BACKEND = None
-_BACKEND_NAME = os.environ.get("LCS_BACKEND", "smp_unet")
+# "segformer" is the only backend get_backend implements; default to it so a
+# bare launch (no LCS_BACKEND) does not 500 with "unknown backend".
+_BACKEND_NAME = os.environ.get("LCS_BACKEND", "segformer")
+_BACKEND_WEIGHTS = os.environ.get("LCS_WEIGHTS")
+_BACKEND_SCHEME = os.environ.get("LCS_SCHEME")
+_BACKEND_DEVICE = os.environ.get("LCS_DEVICE", "auto")
 
 
 def _backend():
@@ -36,16 +41,27 @@ def _backend():
         from backends import get_backend
         _BACKEND = get_backend(
             _BACKEND_NAME,
-            weights=os.environ.get("LCS_WEIGHTS"),
-            device=os.environ.get("LCS_DEVICE", "auto"),
-            scheme=os.environ.get("LCS_SCHEME"),
+            weights=_BACKEND_WEIGHTS,
+            device=_BACKEND_DEVICE,
+            scheme=_BACKEND_SCHEME,
         )
     return _BACKEND
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "backend": _BACKEND_NAME}
+    # Report the EFFECTIVE config so a glance confirms the OEM model is live and
+    # not the ADE20K stand-in. `loaded` is false until the first /segment call
+    # loads the model; `scheme` then reflects what actually loaded.
+    loaded = _BACKEND is not None
+    return {
+        "status": "ok",
+        "backend": _BACKEND_NAME,
+        "weights": _BACKEND_WEIGHTS or f"(default: {_BACKEND_NAME} built-in)",
+        "scheme": getattr(_BACKEND, "scheme", _BACKEND_SCHEME),
+        "device": getattr(_BACKEND, "device", _BACKEND_DEVICE),
+        "loaded": loaded,
+    }
 
 
 class PathReq(BaseModel):
