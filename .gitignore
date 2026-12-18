@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+weights/
+*.pth
+*.safetensors
+out/
+.DS_Store
+*_err.log
+install*.log
