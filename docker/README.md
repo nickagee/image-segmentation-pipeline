@@ -41,11 +41,20 @@ PLATFORM=linux/arm64 docker/build.sh
 (`cpu` default; `cu124`/`cu126` for CUDA). The CUDA wheel bundles the CUDA
 runtime — no `nvidia/cuda` base needed, just the host driver at run time.
 
+**torch version:** by default the build installs the **newest torch in the chosen
+channel** — don't hard-pin one version across channels, because the numbers
+differ (the `cu124` channel currently tops out at `2.6.0+cu124`, which still
+satisfies `transformers>=2.6`; the `cpu` channel has newer). Pin per build for
+reproducibility, e.g. `TORCH_VERSION=2.6.0 TORCH_CHANNEL=cu124 docker/build.sh`.
+
 ## 2. Publish the weights (once per model)
 
 ```bash
 # Package weights/oem_segformer_b2 and upload it to S3.
 docker/upload_weights.sh s3://YOUR-BUCKET/models/oem_segformer_b2.tar.gz
+
+# ...with a named AWS profile:
+AWS_PROFILE=myprofile docker/upload_weights.sh s3://YOUR-BUCKET/models/oem_segformer_b2.tar.gz
 ```
 
 Supported `LCS_WEIGHTS_URI` forms: `s3://bucket/key.tar.gz`, `s3://bucket/prefix/`
@@ -56,7 +65,16 @@ Supported `LCS_WEIGHTS_URI` forms: `s3://bucket/key.tar.gz`, `s3://bucket/prefix
 ```bash
 AWS_REGION=us-east-1 ECR_ACCOUNT=123456789012 TAG=cpu   docker/push_ecr.sh
 AWS_REGION=us-east-1 ECR_ACCOUNT=123456789012 TAG=cu124 docker/push_ecr.sh
+
+# ...with a named AWS profile:
+AWS_PROFILE=myprofile AWS_REGION=us-east-1 ECR_ACCOUNT=123456789012 TAG=cu124 docker/push_ecr.sh
 ```
+
+Both scripts take `AWS_PROFILE` (passed as `--profile`, and also read directly by
+the AWS CLI). For the container fetching `s3://` weights at runtime, prefer an
+instance IAM role on the T4; to use a profile there instead, the profile's
+credentials must be visible inside the container (e.g. mount `~/.aws` and set
+`-e AWS_PROFILE=...`).
 
 ## 4. Run
 
@@ -95,7 +113,7 @@ curl -s http://127.0.0.1:8400/health      # expect scheme:oem, loaded:true after
 | `LCS_DEVICE` | `auto` | `auto` → cuda if visible else cpu; or force `cuda`/`cpu`. |
 | `LCS_PORT` | `8400` | Service port. |
 | `LCS_ALLOW_DEFAULT` | — | `1` to serve the built-in ADE20K stand-in when no weights are supplied (dev only). |
-| AWS creds | IAM role / `AWS_*` | Needed only for `s3://` weights. |
+| AWS creds | IAM role / `AWS_*` | Needed only for `s3://` weights. `AWS_PROFILE` selects a named profile (honored by both the scripts and the container's boto3). |
 
 The container also has a Docker `HEALTHCHECK` hitting `/health`.
 

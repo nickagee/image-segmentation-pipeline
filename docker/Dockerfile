@@ -21,7 +21,11 @@ FROM python:${PYTHON_VERSION}-slim AS base
 
 # torch wheel channel: cpu (default) or a CUDA channel such as cu124 for the T4.
 ARG TORCH_CHANNEL=cpu
-ARG TORCH_VERSION=2.16.0
+# Empty = install the newest torch available in TORCH_CHANNEL. Version numbers
+# differ by channel (e.g. cu124 currently tops out at 2.6.0 while cpu has newer),
+# so do NOT hard-pin one version across channels. Pin per build for
+# reproducibility, e.g. --build-arg TORCH_VERSION=2.6.0
+ARG TORCH_VERSION=
 
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -43,7 +47,7 @@ WORKDIR /app
 
 # torch first, from the channel-specific index; then the rest from PyPI.
 RUN pip install --upgrade pip && \
-    pip install "torch==${TORCH_VERSION}" \
+    pip install "torch${TORCH_VERSION:+==${TORCH_VERSION}}" \
         --index-url "https://download.pytorch.org/whl/${TORCH_CHANNEL}"
 
 COPY docker/requirements-service.txt /app/requirements-service.txt
