@@ -1,3 +1,7 @@
 2026-12-18 12:56:15  DEBUG     read /Users/njackson/projects/_ai_ml_nova_work_/overhead_ai/geotiff/104001008B463900-visual.tif via rasterio: 3 band(s) uint8 2048x2048
 2026-12-18 13:33:26  DEBUG     read /Users/njackson/projects/_ai_ml_nova_work_/overhead_ai/geotiff/104001008B463900-visual.tif via rasterio: 3 band(s) uint8 2048x2048
 2026-12-18 14:19:25  DEBUG     read /Users/njackson/projects/_ai_ml_nova_work_/overhead_ai/geotiff/104001008B463900-visual.tif via rasterio: 3 band(s) uint8 2048x2048
+2026-12-21 09:30:41  WARNING   cloud src s3://bucket/missing/y.tif: no staged copy at /var/folders/ly/w8d1z3kx61q9vgd9lb1j9v840000gn/T/tmpdcg_3dye/temp/cloud/s3/bucket/missing/y.tif; falling back to GDAL /vsis3/bucket/missing/y.tif (needs cloud credentials in the HQ env)
+2026-12-21 09:30:41  WARNING   cloud src s3://bucket/missing/y.tif: no staged copy at /var/folders/ly/w8d1z3kx61q9vgd9lb1j9v840000gn/T/tmpdcg_3dye/temp/cloud/s3/bucket/missing/y.tif; falling back to GDAL /vsis3/bucket/missing/y.tif (needs cloud credentials in the HQ env)
+2026-12-21 09:30:41  WARNING   cloud src gs://b/k.tif: no staged copy at /var/folders/ly/w8d1z3kx61q9vgd9lb1j9v840000gn/T/tmpdcg_3dye/temp/cloud/gs/b/k.tif; falling back to GDAL /vsigs/b/k.tif (needs cloud credentials in the HQ env)
+2026-12-21 09:30:41  WARNING   cloud src azure://c/o.tif: no staged copy at /var/folders/ly/w8d1z3kx61q9vgd9lb1j9v840000gn/T/tmpdcg_3dye/temp/cloud/azure/c/o.tif; falling back to GDAL /vsiaz/c/o.tif (needs cloud credentials in the HQ env)
