@@ -598,7 +598,7 @@ class LandCoverSegmentation(PipelineStep):
 
 # ---------------------------------------------------------------------------
 # Standalone diagnostic / self-check.
-#   <hq-python> landcover_step_v1_b1.py --check [image.tif ...]
+#   <hq-python> landcover_step_v1_b2.py --check [image.tif ...]
 # Prints numpy + reader-backend + requests availability, the configured service
 # URL and its /health, and (for any image paths) the fields that WOULD be written.
 # ONLY --check runs this; `info` / `run` / bare go to PipelineStep.main so HQ's
